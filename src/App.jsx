@@ -1,35 +1,67 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
-import SearchForm from './components/SearchForm'
+import { useState } from 'react';
+import './App.css';
+
+import SearchForm from './components/SearchForm';
+import WeatherCard from './components/WeatherCard';
+import StatusMessage from './components/StatusMessage';
 
 function App() {
-  const[city, setCity] = useState('');
-  const[weather, setWeather] = useState(null);
-  const[loading, setLoading] = useState(false);
-  const[error, setError] = useState(null);
 
-  const API_KEY = 'ae7b376a3ebcd3e5c18443fd4f4d4f38'; 
+  const [city, setCity] = useState('');
+  const [weather, setWeather] = useState(null);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const API_KEY = 'YOUR_OPENWEATHERMAP_API_KEY';
 
   const getWeather = async () => {
-     const response = await fetch(`https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}`);
-      const data = await response.json();
+
+    setLoading(true);
+    setError('');
+
+    const response = await fetch(
+      `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${API_KEY}&units=metric`
+    );
+
+    const data = await response.json();
+
+    if (data.cod === 200) {
       setWeather(data);
-      console.log(data);
+    } else {
+      setError('City not found');
+      setWeather(null);
     }
 
+    setLoading(false);
+  };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-    console.log(city);
-  }
+
+    if(city === '') return;
+
+    getWeather();
+  };
+
   return (
-    <div>
-      <SearchForm city={city} setCity={setCity} handleSubmit={handleSubmit} />  
+    <div className="app">
+
+      <h1>Weather App</h1>
+
+      <SearchForm
+        city={city}
+        setCity={setCity}
+        handleSubmit={handleSubmit}
+      />
+
+      {loading && <StatusMessage type="loading" message="Loading..." />}
+
+      {error && <StatusMessage type="error" message={error} />}
+
+      {weather && <WeatherCard weather={weather} />}
+
     </div>
-  )
+  );
 }
 
-export default App
+export default App;
